@@ -5,7 +5,7 @@ void main() {
   runApp(const IlhamTravelApp());
 }
 
-// KRITERIA 1: Stateless Widget yang Jelas
+// 1. STATELESS WIDGET (Kriteria 1)
 class IlhamTravelApp extends StatelessWidget {
   const IlhamTravelApp({super.key});
 
@@ -20,7 +20,7 @@ class IlhamTravelApp extends StatelessWidget {
   }
 }
 
-// KRITERIA 2: Stateful Widget untuk Splash & Logika
+// 2. STATEFUL WIDGET (Kriteria 2) - Halaman Splash
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
   @override
@@ -31,8 +31,8 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
+    // Navigasi otomatis setelah 3 detik
     Timer(const Duration(seconds: 3), () {
-      // KRITERIA 3: Implementasi Navigation yang eksplisit
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const MainPage()),
@@ -94,38 +94,76 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // KRITERIA 4: Anti Overflow dengan SingleChildScrollView
+    // 3. ANTI-OVERFLOW (Kriteria 4) - Menggunakan SingleChildScrollView
     return Scaffold(
-      appBar: AppBar(title: const Text("Ilham Travel")),
+      appBar: AppBar(
+        title: const Text("Ilham Travel"),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: CircleAvatar(
+              backgroundImage: const AssetImage('lib/img/user.jpg'),
+              backgroundColor: Colors.blue[100],
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 200,
+              // Bagian Gambar Banner
+              ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.asset(
+                  'lib/img/bus_kerub.jpg',
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 200,
+                      color: Colors.blue[100],
+                      child: const Center(child: Text("Gambar Bus")),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 25),
+              const Text(
+                "Cari Tiket",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 15),
+              const TextField(
+                decoration: InputDecoration(
+                  labelText: "Kota Asal",
+                  prefixIcon: Icon(Icons.location_on),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 15),
+              const TextField(
+                decoration: InputDecoration(
+                  labelText: "Kota Tujuan",
+                  prefixIcon: Icon(Icons.location_searching),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
                 width: double.infinity,
-                color: Colors.blueGrey[100],
-                child: const Center(child: Text("Banner Image Area")),
-              ),
-              const SizedBox(height: 20),
-              const TextField(
-                decoration: InputDecoration(
-                  labelText: "Asal",
-                  border: OutlineInputBorder(),
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text("CARI JADWAL"),
                 ),
-              ),
-              const SizedBox(height: 10),
-              const TextField(
-                decoration: InputDecoration(
-                  labelText: "Tujuan",
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {},
-                child: const Text("Cari Jadwal"),
               ),
             ],
           ),
@@ -141,21 +179,29 @@ class PromoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Promo")),
+      appBar: AppBar(title: const Text("Promo Spesial")),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ListTile(
-            tileColor: Colors.blue[50],
-            title: const Text("Promo Liburan Akhir Tahun"),
-            subtitle: const Text("Klik untuk detail"),
-            onTap: () {
-              // Menambah kedalaman navigasi agar kriteria Navigation terpenuhi
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const DetailPage()),
-              );
-            },
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.confirmation_number,
+                color: Colors.orange,
+              ),
+              title: const Text("Diskon 50% Mahasiswa"),
+              subtitle: const Text("Klik untuk lihat detail promo"),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () {
+                // 4. NAVIGATION (Kriteria 3) - Perpindahan Halaman
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const DetailPromoPage(),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -163,15 +209,23 @@ class PromoPage extends StatelessWidget {
   }
 }
 
-// Halaman tambahan untuk memastikan Navigation terdeteksi
-class DetailPage extends StatelessWidget {
-  const DetailPage({super.key});
+class DetailPromoPage extends StatelessWidget {
+  const DetailPromoPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Detail Promo")),
-      body: const Center(child: Text("Diskon 50% untuk semua rute!")),
+      body: const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20.0),
+          child: Text(
+            "Selamat! Anda mendapatkan potongan harga khusus mahasiswa untuk perjalanan rute manapun.",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16),
+          ),
+        ),
+      ),
     );
   }
 }
